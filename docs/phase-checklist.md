@@ -34,13 +34,17 @@
 - [x] RBAC enforcement for `ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, `SALES_MANAGER`
 - [x] Automated auth & security tests (`JwtTokenServiceTest`, `AuthServiceTest`, `AuthAndRbacIntegrationTest`; `mvn clean verify` passes 32/32 tests & 0 Checkstyle violations)
 - [x] Live verification against Docker PostgreSQL 18.7 (`5433`): Flyway V2, Hibernate `ddl-auto=validate`, auth, token revocation, and RBAC
-- [ ] **User review & approval to begin Phase 3**
+- [x] **User review & approval to begin Phase 3**
 
 ## Phase 3: Product, Category, Warehouse & Inventory Management
-- [ ] Catalog, warehouse, inventory balance, and stock movement tables
-- [ ] CRUD APIs with search, filters, and pagination
-- [ ] Transactional stock adjustments with pessimistic locking & movement ledger
-- [ ] Automated unit & concurrency-oriented tests
+- [x] Catalog (`categories`, `products`), `warehouses`, `inventory_balances`, and `stock_movements` Flyway migration (`V3__product_warehouse_inventory.sql`)
+- [x] Category, product, and warehouse CRUD APIs with search, filters, pagination, status toggles, and safe deletion checks
+- [x] Transactional stock adjustments (`INITIAL_STOCK`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`) with pessimistic locking (`SELECT ... FOR UPDATE`), `@Version`, idempotency key check, and immutable movement ledger
+- [x] Low-stock monitoring endpoint (`/api/v1/inventory/low-stock`) comparing derived `availableQty <= reorderLevel`
+- [x] RBAC enforcement across `ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, and `SALES_MANAGER`
+- [x] Automated unit, integration, transaction rollback, and concurrency tests (`mvn clean verify` + 0 Checkstyle violations)
+- [x] Live verification against Docker PostgreSQL 18.7 (`5433`)
+- [ ] **User review & approval to begin Phase 4**
 
 ## Phase 4: Supplier, Purchase Orders & Goods Receiving
 - [ ] Supplier, PO, PO items, and goods receipt tables

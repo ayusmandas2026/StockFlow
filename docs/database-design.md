@@ -23,17 +23,24 @@
 - Indexes: `idx_users_email`, `idx_users_enabled`, `idx_revoked_tokens_jti`, `idx_revoked_tokens_expires_at`
 - Note: `refresh_tokens` is intentionally excluded in Phase 2 until a refresh token rotation/threat model is formally approved.
 
-### Phase 3 — Catalog, Warehouses & Inventory
-- `categories` (`id`, `name` UNIQUE, `description`, `active`, audit columns)
-- `products` (`id`, `sku` UNIQUE, `name`, `description`, `category_id` FK, `unit_price` NUMERIC(19,4), `cost_price` NUMERIC(19,4), `reorder_level`, `unit_of_measure`, `active`, audit columns)
-- `warehouses` (`id`, `code` UNIQUE, `name`, `address`, `city`, `country`, `active`, audit columns)
-- `inventory_balances` (`id`, `product_id` FK, `warehouse_id` FK, `on_hand_qty`, `reserved_qty`, `version`, `updated_at`)
+### Phase 3 — Catalog, Warehouses & Inventory (Implemented in `V3__product_warehouse_inventory.sql`)
+- `categories` (`id`, `name` UNIQUE, `description`, `active`, `created_at`, `updated_at`)
+- `products` (`id`, `sku` UNIQUE, `name`, `description`, `category_id` FK -> `categories(id)` `ON DELETE RESTRICT`, `unit_of_measure`, `cost_price` NUMERIC(19,4), `selling_price` NUMERIC(19,4), `reorder_level`, `active`, `created_at`, `updated_at`)
+  - `CHECK (cost_price >= 0)`
+  - `CHECK (selling_price >= 0)`
+  - `CHECK (reorder_level >= 0)`
+- `warehouses` (`id`, `code` UNIQUE, `name`, `address`, `city`, `state`, `postal_code`, `active`, `created_at`, `updated_at`)
+- `inventory_balances` (`id`, `product_id` FK -> `products(id)` `ON DELETE RESTRICT`, `warehouse_id` FK -> `warehouses(id)` `ON DELETE RESTRICT`, `on_hand_qty`, `reserved_qty`, `version`, `created_at`, `updated_at`)
   - `UNIQUE (product_id, warehouse_id)`
   - `CHECK (on_hand_qty >= 0)`
   - `CHECK (reserved_qty >= 0)`
   - `CHECK (reserved_qty <= on_hand_qty)`
-- `stock_movements` (`id`, `product_id` FK, `warehouse_id` FK, `movement_type`, `quantity_delta`, `balance_after`, `reference_type`, `reference_id`, `reason`, `performed_by`, `created_at`)
-  - Append-only immutable ledger.
+  - `available_qty` is derived dynamically as `on_hand_qty - reserved_qty` (never stored redundantly).
+- `stock_movements` (`id`, `product_id` FK -> `products(id)` `ON DELETE RESTRICT`, `warehouse_id` FK -> `warehouses(id)` `ON DELETE RESTRICT`, `movement_type`, `quantity`, `previous_on_hand_qty`, `new_on_hand_qty`, `reason`, `reference_number`, `idempotency_key` UNIQUE, `performed_by_user_id` FK -> `users(id)` `ON DELETE SET NULL`, `performed_by_email`, `created_at`)
+  - Append-only immutable ledger (`@Immutable`, no update/delete APIs).
+  - `CHECK (movement_type IN ('INITIAL_STOCK', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT'))`
+  - `CHECK (quantity > 0)`, `CHECK (previous_on_hand_qty >= 0)`, `CHECK (new_on_hand_qty >= 0)`
+- Indexes: `idx_categories_active`, `idx_products_category_id`, `idx_products_active`, `idx_products_name`, `idx_warehouses_active`, `idx_inventory_product_id`, `idx_inventory_warehouse_id`, `idx_stock_movements_product_id`, `idx_stock_movements_warehouse_id`, `idx_stock_movements_type`, `idx_stock_movements_created_at`, `idx_stock_movements_reference_number`.
 
 ### Phase 4 — Suppliers, Purchase Orders & Goods Receiving
 - `suppliers` (`id`, `code` UNIQUE, `name`, `contact_name`, `email`, `phone`, `address`, `active`, audit columns)

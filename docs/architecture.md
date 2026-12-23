@@ -24,10 +24,10 @@ backend/src/main/java/com/stockflow/
 │   ├── validation/         # Custom Jakarta Validation annotations & validators
 │   └── audit/              # AuditLog entity, repository, service & helpers
 ├── auth/                   # User, Role, auth controller/service/DTOs
-├── catalog/                # Product, Category
+├── catalog/                # Product, Category (Phase 3)
 ├── supplier/               # Supplier
-├── warehouse/              # Warehouse
-├── inventory/              # InventoryBalance, StockMovement, locking & adjustment services
+├── warehouse/              # Warehouse (Phase 3)
+├── inventory/              # InventoryBalance, StockMovement, locking & adjustment services (Phase 3)
 ├── procurement/            # PurchaseOrder, PurchaseOrderItem, GoodsReceipt
 ├── sales/                  # Customer, SalesOrder, SalesOrderItem, StockReservation
 ├── transfer/               # WarehouseTransfer, WarehouseTransferItem

@@ -2,7 +2,7 @@
 
 StockFlow is a production-oriented, full-stack enterprise application for managing products, multi-warehouse inventory, suppliers, procurement, purchase orders, goods receiving, customers, sales orders, stock reservations, warehouse transfers, analytics, and audit logging.
 
-> **Current Status:** Phase 2 — Stateless JWT authentication, RBAC (`ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, `SALES_MANAGER`), token revocation, admin user management & audit logs.
+> **Current Status:** Phase 3 — Product catalog, categories, warehouses, inventory balances, transactional stock adjustments, immutable stock movements & low-stock monitoring.
 
 ## Technology Stack
 
@@ -84,6 +84,8 @@ stockflow/
    - Swagger UI: `http://localhost:8080/swagger-ui.html`
    - Auth endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
    - Admin endpoints (`ADMIN` role): `/api/v1/users/**`, `GET /api/v1/audit-logs`
+   - Catalog & warehouse endpoints (`GET` for all authenticated roles; writes for `ADMIN`/`INVENTORY_MANAGER`): `/api/v1/categories/**`, `/api/v1/products/**`, `/api/v1/warehouses/**`
+   - Inventory endpoints (`GET` for all authenticated roles; adjustments for `ADMIN`/`INVENTORY_MANAGER`): `GET /api/v1/inventory`, `GET /api/v1/inventory/{id}`, `GET /api/v1/inventory/low-stock`, `POST /api/v1/inventory/adjustments`, `GET /api/v1/inventory/movements`
 
 ## License
 
