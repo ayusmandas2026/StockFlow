@@ -121,4 +121,14 @@ stockflow/
 
 ## License
 
+## Production Deployment (Phase 8)
+
+See [`docs/deployment.md`](docs/deployment.md) for the complete AWS EC2 + Docker Compose + Nginx + Let's Encrypt HTTPS + GHCR CI/CD runbook, backup/restore procedures, smoke tests, and rollback strategy.
+
+Quick local production-stack syntax check:
+```bash
+cp .env.prod.example .env.prod   # populate strong unique values locally (never commit)
+docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
+```
+
 Portfolio / Educational Project.

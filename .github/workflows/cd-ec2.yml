@@ -1,0 +1,92 @@
+name: CD — GHCR Publish & Approval-Gated EC2 Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_to_ec2:
+        description: "Deploy published images to EC2 after publishing to GHCR"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-images:
+    name: Build & Push Versioned Images to GHCR
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.sha_tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute immutable image tags
+        id: meta
+        run: |
+          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
+          echo "sha_tag=sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "release_tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "release_tag=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build & push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/stockflow-backend:${{ steps.meta.outputs.sha_tag }}
+            ${{ steps.meta.outputs.release_tag != '' && format('ghcr.io/{0}/stockflow-backend:{1}', github.repository_owner, steps.meta.outputs.release_tag) || '' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build & push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=/api/v1
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/stockflow-frontend:${{ steps.meta.outputs.sha_tag }}
+            ${{ steps.meta.outputs.release_tag != '' && format('ghcr.io/{0}/stockflow-frontend:{1}', github.repository_owner, steps.meta.outputs.release_tag) || '' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-ec2:
+    name: Deploy to AWS EC2 (Approval Required)
+    runs-on: ubuntu-latest
+    needs: publish-images
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == true
+    environment:
+      name: production
+      url: https://stockflow.example.com
+    steps:
+      - name: Deploy via SSH using pinned immutable SHA tag
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd /opt/stockflow
+            echo "${{ secrets.GHCR_READ_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_READ_USER }}" --password-stdin
+            ENV_FILE=/opt/stockflow/.env.prod ./infra/scripts/deploy.sh "${{ needs.publish-images.outputs.image_tag }}"
+            BASE_URL="https://stockflow.example.com" ./infra/scripts/smoke-test.sh

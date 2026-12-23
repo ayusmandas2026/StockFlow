@@ -1,5 +1,6 @@
 # Environment variables & secrets (NEVER commit real secrets)
 .env
+.env.prod
 .env.local
 .env.*.local
 *.pem

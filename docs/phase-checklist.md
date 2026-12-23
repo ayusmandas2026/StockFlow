@@ -80,15 +80,15 @@
 - [x] Dashboard, Products, Categories, Warehouses, Inventory, Suppliers, Purchase Orders, Customers, Sales Orders, Transfers, Analytics, Reports (formula-safe CSV export), Notifications, and User Management wired to real backend APIs
 - [x] Loading/empty/validation/error states, pagination, search, filters, and confirmation dialogs
 - [x] Vitest + React Testing Library tests, TypeScript check (`0 errors`), and production build (`vite build`) passing
-- [ ] **User review & approval to begin Phase 8**
+- [x] **User review & approval to begin Phase 8**
 
-## Phase 8: Testing, Security & Quality Assurance
-- [ ] Expand backend JUnit 5 / Mockito / MockMvc coverage
-- [ ] Add frontend Vitest & React Testing Library tests
-- [ ] Checkstyle, lint, build, and security checklist review
-
-## Phase 9: Docker, GitHub Actions CI/CD & AWS EC2 Deployment
-- [ ] Production Dockerfiles (`backend/`, `frontend/`) and `docker-compose.yml`
-- [ ] Nginx reverse proxy config in `infrastructure/`
-- [ ] GitHub Actions CI/CD workflow in `.github/workflows/`
-- [ ] AWS EC2 deployment & troubleshooting documentation
+## Phase 8: Production Deployment & DevOps
+- [x] Production profile (`backend/src/main/resources/application-prod.yml`) with fail-fast secrets and Swagger disabled by default
+- [x] Multi-stage non-root `backend/Dockerfile` and `frontend/Dockerfile` (+ `.dockerignore`)
+- [x] Production `docker-compose.prod.yml` (unpublished PostgreSQL & backend ports, health checks, memory limits, log rotation)
+- [x] Nginx HTTP bootstrap (`infra/nginx/nginx.http.conf`) and HTTPS/Certbot (`infra/nginx/nginx.https.conf`) configs
+- [x] Placeholder production environment template (`.env.prod.example`, `.env.prod` gitignored)
+- [x] Backup, restore, smoke-test, deploy, and rollback scripts (`infra/scripts/`)
+- [x] GitHub Actions CI (`ci.yml`) and approval-gated GHCR/EC2 CD (`cd-ec2.yml`)
+- [x] Deployment & operations documentation (`docs/deployment.md`)
+- [ ] **User review & approval before any GitHub push, GHCR publish, or live AWS EC2 deployment**
