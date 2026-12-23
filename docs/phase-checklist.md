@@ -10,15 +10,21 @@
 - [x] Author database design strategy (`docs/database-design.md`)
 - [x] Author initial `README.md` and phase checklist
 - [x] Initialize Git repository and commit Phase 0 milestone
-- [ ] **User review & approval to begin Phase 1**
+- [x] **User review & approval to begin Phase 1**
 
 ## Phase 1: Backend Foundation, PostgreSQL, Flyway, API Standards & Swagger
-- [ ] Initialize Spring Boot 3 (Java 21) Maven project in `backend/`
-- [ ] Configure Checkstyle, profiles (`dev`, `test`), and env-driven properties
-- [ ] Configure PostgreSQL connectivity and Flyway baseline migration
-- [ ] Implement standard API response/error envelope and `GlobalExceptionHandler`
-- [ ] Configure Springdoc OpenAPI / Swagger UI and health endpoint
-- [ ] Add initial unit/MockMvc tests and verify `mvn test` passes
+- [x] Initialize Spring Boot 3.4.5 (Java 21) Maven project in `backend/` under `com.stockflow`
+- [x] Configure Checkstyle (`backend/checkstyle.xml`), profiles (`dev`, `test`), and env-driven `application*.yml`
+- [x] Configure `docker-compose.yml` for PostgreSQL 18 on host port `5433`
+- [x] Configure Flyway initial migration (`V1__init_foundation.sql` — `audit_logs` only) with `ddl-auto=validate`
+- [x] Implement standard API response (`ApiResponse`, `PageResponse`, `ApiErrorResponse`, `FieldErrorDetail`) and `GlobalExceptionHandler`
+- [x] Configure Springdoc OpenAPI / Swagger UI, CORS, JPA auditing, and Actuator health endpoint
+- [x] Add JUnit 5 & MockMvc foundation/exception tests
+- [x] Verify `mvn clean verify` passes (compilation, 14/14 tests & 0 Checkstyle violations)
+- [ ] Start Docker PostgreSQL 18 and verify live backend connectivity (blocked: Docker Desktop engine stopped)
+- [x] Verify `/actuator/health`, `/api/v1/system/status`, `/v3/api-docs`, and `/swagger-ui/index.html` via `FoundationEndpointsTest`
+- [x] Commit Phase 1 milestone
+- [ ] **User review & approval to begin Phase 2**
 
 ## Phase 2: Authentication, JWT & Role-Based Authorization
 - [ ] Users, roles, refresh tokens Flyway migration
