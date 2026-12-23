@@ -21,9 +21,9 @@
 - [x] Configure Springdoc OpenAPI / Swagger UI, CORS, JPA auditing, and Actuator health endpoint
 - [x] Add JUnit 5 & MockMvc foundation/exception tests
 - [x] Verify `mvn clean verify` passes (compilation, 14/14 tests & 0 Checkstyle violations)
-- [ ] Start Docker PostgreSQL 18 and verify live backend connectivity (blocked: Docker Desktop engine stopped)
-- [x] Verify `/actuator/health`, `/api/v1/system/status`, `/v3/api-docs`, and `/swagger-ui/index.html` via `FoundationEndpointsTest`
-- [x] Commit Phase 1 milestone
+- [x] Start Docker PostgreSQL 18 (`5433`) and verify live backend connectivity, Flyway `V1__init_foundation.sql` (`timestamp with time zone`), and Hibernate `ddl-auto=validate`
+- [x] Verify `/actuator/health` (PostgreSQL `UP`), `/api/v1/system/status`, `/v3/api-docs`, `/swagger-ui/index.html`, and 404 `GlobalExceptionHandler` response live against PostgreSQL 18
+- [x] Commit Phase 1 milestone (including UTC timezone fix for PostgreSQL 18)
 - [ ] **User review & approval to begin Phase 2**
 
 ## Phase 2: Authentication, JWT & Role-Based Authorization
