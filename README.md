@@ -2,7 +2,7 @@
 
 StockFlow is a production-oriented, full-stack enterprise application for managing products, multi-warehouse inventory, suppliers, procurement, purchase orders, goods receiving, customers, sales orders, stock reservations, warehouse transfers, analytics, and audit logging.
 
-> **Current Status:** Phase 6 — Warehouse transfers with in-transit accounting, analytics dashboard, 10 business reports (JSON & formula-safe CSV) & private internal notifications.
+> **Current Status:** Phase 7 — React + TypeScript + Vite enterprise frontend integrated with the Spring Boot 3 / PostgreSQL 18 backend APIs.
 
 ## Technology Stack
 
@@ -89,6 +89,35 @@ stockflow/
    - Supplier & procurement endpoints (`GET` for `ADMIN`/`PROCUREMENT_MANAGER`/`INVENTORY_MANAGER`; supplier/PO/receipt writes for `ADMIN`/`PROCUREMENT_MANAGER`; PO approve/reject for `ADMIN` only with self-approval blocked): `/api/v1/suppliers/**`, `/api/v1/purchase-orders/**`, `/api/v1/goods-receipts/**`
    - Customer & sales order endpoints (`GET` for `ADMIN`/`SALES_MANAGER`/`INVENTORY_MANAGER`; writes for `ADMIN`/`SALES_MANAGER`): `/api/v1/customers/**`, `/api/v1/sales-orders/**`, `GET /api/v1/inventory/reservations/**`
    - Transfers, analytics, reports & notifications: `/api/v1/transfers/**`, `/api/v1/analytics/**`, `/api/v1/reports/**` (`?format=csv` for formula-safe CSV export), `/api/v1/notifications/**` (strictly scoped to current user)
+
+## Frontend Development Setup (Phase 7)
+
+1. **Configure API base URL** (optional override):
+   ```bash
+   cd frontend
+   cp .env.example .env
+   ```
+   Default: `VITE_API_BASE_URL=http://localhost:8080/api/v1`.
+
+2. **Install dependencies**:
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+3. **Run frontend dev server** (`http://localhost:5173`):
+   ```bash
+   npm run dev
+   ```
+
+4. **Type-check, test & build**:
+   ```bash
+   npm run typecheck
+   npm test
+   npm run build
+   ```
+
+> **Session security note:** The frontend stores JWT access tokens strictly **in memory** (never in `localStorage` or `sessionStorage`). Refreshing the browser clears the session and prompts re-login.
 
 ## License
 
