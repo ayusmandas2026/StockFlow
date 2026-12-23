@@ -2,8 +2,12 @@ import axios, { type AxiosError } from 'axios';
 import { getAccessToken } from './tokenStore';
 import { parseApiError } from './errors';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:8080/api/v1';
+function normalizeApiBaseUrl(raw?: string): string {
+  const cleaned = (raw?.trim() || 'http://localhost:8080/api/v1').replace(/\/+$/, '');
+  return cleaned.endsWith('/api/v1') ? cleaned : `${cleaned}/api/v1`;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 type AuthCallback = () => void;
 

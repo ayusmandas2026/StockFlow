@@ -121,9 +121,10 @@ stockflow/
 
 ## License
 
-## Production Deployment (Phase 8)
+## Deployment
 
-See [`docs/deployment.md`](docs/deployment.md) for the complete AWS EC2 + Docker Compose + Nginx + Let's Encrypt HTTPS + GHCR CI/CD runbook, backup/restore procedures, smoke tests, and rollback strategy.
+- **Zero-budget ($0/month) cloud deployment (Vercel + Render + Neon):** See [`docs/free-deployment.md`](docs/free-deployment.md) and [`render.yaml`](render.yaml) / [`frontend/vercel.json`](frontend/vercel.json).
+- **Self-hosted Docker Compose / AWS EC2 reference:** See [`docs/deployment.md`](docs/deployment.md).
 
 Quick local production-stack syntax check:
 ```bash

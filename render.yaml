@@ -1,0 +1,45 @@
+# ==============================================================================
+# StockFlow — Render Blueprint (STRICTLY FREE TIER — $0/month)
+#
+# - Does NOT provision a Render PostgreSQL database (free DB expires in 30 days).
+#   Connect to an external Neon Free PostgreSQL database via env vars instead.
+# - Does NOT attach a persistent disk (stateless container).
+# - All sensitive variables use `sync: false` and must be entered in the Render
+#   Dashboard; never commit real credentials here.
+# ==============================================================================
+
+services:
+  - type: web
+    name: stockflow-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    autoDeploy: false
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: DB_POOL_MIN_IDLE
+        value: "1"
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=65.0 -XX:InitialRAMPercentage=25.0 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_ISSUER
+        value: stockflow-api
+      - key: JWT_ACCESS_TOKEN_EXPIRATION_MS
+        value: "3600000"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false

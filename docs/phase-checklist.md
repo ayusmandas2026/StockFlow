@@ -91,4 +91,5 @@
 - [x] Backup, restore, smoke-test, deploy, and rollback scripts (`infra/scripts/`)
 - [x] GitHub Actions CI (`ci.yml`) and approval-gated GHCR/EC2 CD (`cd-ec2.yml`)
 - [x] Deployment & operations documentation (`docs/deployment.md`)
-- [ ] **User review & approval before any GitHub push, GHCR publish, or live AWS EC2 deployment**
+- [x] Zero-budget ($0/month) cloud deployment config & guide (`render.yaml`, `frontend/vercel.json`, `docs/free-deployment.md`, Render 512 MB JVM & HikariCP tuning, dynamic `PORT`, normalized `VITE_API_BASE_URL`)
+- [ ] **User manual external setup & approval before any GitHub push or cloud deployment**
