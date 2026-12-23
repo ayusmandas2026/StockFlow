@@ -85,6 +85,12 @@ public class InventoryService {
 
     @Transactional
     public StockMovementResponse adjustStock(StockAdjustmentRequest request, UserPrincipal actor) {
+        if (request.movementType() == MovementType.PURCHASE_RECEIPT) {
+            throw new BusinessRuleException(
+                    "PURCHASE_RECEIPT movements can only be created through goods receiving"
+            );
+        }
+
         String idempotencyKey = trimOrNull(request.idempotencyKey());
         if (idempotencyKey != null && movementRepository.existsByIdempotencyKey(idempotencyKey)) {
             throw new ConflictException("Duplicate stock adjustment rejected for idempotency key: " + idempotencyKey);
@@ -148,6 +154,72 @@ public class InventoryService {
                         + ", qty=" + request.quantity()
                         + ", prev=" + previousOnHand
                         + ", new=" + newOnHand
+        );
+
+        return mapper.toResponse(movement);
+    }
+
+    @Transactional
+    public StockMovementResponse receiveStock(
+            Product product,
+            Warehouse warehouse,
+            int quantity,
+            String referenceNumber,
+            String reason,
+            UserPrincipal actor
+    ) {
+        if (quantity <= 0) {
+            throw new BusinessRuleException("Received quantity must be positive");
+        }
+        if (!warehouse.isActive()) {
+            throw new BusinessRuleException("Inventory operations are not permitted on an inactive warehouse");
+        }
+
+        InventoryBalance balance = balanceRepository
+                .findByProductIdAndWarehouseIdForUpdate(product.getId(), warehouse.getId())
+                .orElse(null);
+
+        if (balance == null) {
+            balance = balanceRepository.saveAndFlush(new InventoryBalance(product, warehouse, 0, 0));
+        }
+
+        int previousOnHand = balance.getOnHandQty();
+        int newOnHand = calculateNewOnHand(
+                previousOnHand,
+                balance.getReservedQty(),
+                quantity,
+                MovementType.PURCHASE_RECEIPT
+        );
+
+        balance.setOnHandQty(newOnHand);
+        balanceRepository.save(balance);
+
+        StockMovement movement = movementRepository.save(new StockMovement(
+                product,
+                warehouse,
+                MovementType.PURCHASE_RECEIPT,
+                quantity,
+                previousOnHand,
+                newOnHand,
+                reason,
+                trimOrNull(referenceNumber),
+                null,
+                actor.getId(),
+                actor.getEmail()
+        ));
+
+        audit.record(
+                actor.getId(),
+                actor.getEmail(),
+                "STOCK_PURCHASE_RECEIPT",
+                "INVENTORY_BALANCE",
+                String.valueOf(balance.getId()),
+                "product=" + product.getSku()
+                        + ", warehouse=" + warehouse.getCode()
+                        + ", qty=" + quantity
+                        + ", prev=" + previousOnHand
+                        + ", new=" + newOnHand
+                        + ", ref=" + referenceNumber
         );
 
         return mapper.toResponse(movement);

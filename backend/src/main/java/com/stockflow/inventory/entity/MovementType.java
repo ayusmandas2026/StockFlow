@@ -3,5 +3,6 @@ package com.stockflow.inventory.entity;
 public enum MovementType {
     INITIAL_STOCK,
     ADJUSTMENT_IN,
-    ADJUSTMENT_OUT
+    ADJUSTMENT_OUT,
+    PURCHASE_RECEIPT
 }

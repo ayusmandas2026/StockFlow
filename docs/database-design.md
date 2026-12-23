@@ -42,14 +42,19 @@
   - `CHECK (quantity > 0)`, `CHECK (previous_on_hand_qty >= 0)`, `CHECK (new_on_hand_qty >= 0)`
 - Indexes: `idx_categories_active`, `idx_products_category_id`, `idx_products_active`, `idx_products_name`, `idx_warehouses_active`, `idx_inventory_product_id`, `idx_inventory_warehouse_id`, `idx_stock_movements_product_id`, `idx_stock_movements_warehouse_id`, `idx_stock_movements_type`, `idx_stock_movements_created_at`, `idx_stock_movements_reference_number`.
 
-### Phase 4 — Suppliers, Purchase Orders & Goods Receiving
-- `suppliers` (`id`, `code` UNIQUE, `name`, `contact_name`, `email`, `phone`, `address`, `active`, audit columns)
-- `purchase_orders` (`id`, `po_number` UNIQUE, `supplier_id` FK, `warehouse_id` FK, `status`, `expected_date`, `total_amount` NUMERIC(19,4), `notes`, audit columns)
-- `purchase_order_items` (`id`, `purchase_order_id` FK, `product_id` FK, `ordered_qty`, `received_qty`, `unit_cost` NUMERIC(19,4), `line_total` NUMERIC(19,4))
-  - `CHECK (ordered_qty > 0)`
-  - `CHECK (received_qty >= 0 AND received_qty <= ordered_qty)`
-- `goods_receipts` (`id`, `receipt_number` UNIQUE, `purchase_order_id` FK, `idempotency_key` UNIQUE, `received_by`, `received_at`, `notes`)
-- `goods_receipt_items` (`id`, `goods_receipt_id` FK, `purchase_order_item_id` FK, `received_qty`)
+### Phase 4 — Suppliers, Purchase Orders & Goods Receiving (Implemented in `V4__supplier_procurement_goods_receipts.sql`)
+- `stock_movements.chk_stock_movements_type` extended to include `PURCHASE_RECEIPT`.
+- `suppliers` (`id`, `code` UNIQUE, `company_name`, `contact_person`, `email`, `phone`, `address`, `city`, `state`, `country`, `postal_code`, `gstin`, `payment_terms`, `active`, `created_at`, `updated_at`)
+- `supplier_products` (`id`, `supplier_id` FK -> `suppliers(id)` `ON DELETE RESTRICT`, `product_id` FK -> `products(id)` `ON DELETE RESTRICT`, `supplier_product_code`, `unit_purchase_price` NUMERIC(19,4), `min_order_qty`, `lead_time_days`, `active`, `created_at`, `updated_at`)
+  - `UNIQUE (supplier_id, product_id)`, `CHECK (unit_purchase_price >= 0)`, `CHECK (min_order_qty >= 1)`, `CHECK (lead_time_days >= 0)`
+- `purchase_orders` (`id`, `po_number` UNIQUE, `supplier_id` FK, `warehouse_id` FK, `order_date`, `expected_delivery_date`, `status`, `subtotal` NUMERIC(19,4), `tax_amount` NUMERIC(19,4), `total_amount` NUMERIC(19,4), `notes`, `rejection_reason`, `cancellation_reason`, `created_by_user_id`, `created_by_email`, `approved_by_user_id`, `approved_by_email`, `approved_at`, `created_at`, `updated_at`)
+  - `CHECK (status IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'REJECTED', 'CANCELLED'))`
+  - `CHECK (subtotal >= 0)`, `CHECK (tax_amount >= 0)`, `CHECK (total_amount >= 0)`
+- `purchase_order_items` (`id`, `purchase_order_id` FK `ON DELETE CASCADE`, `product_id` FK `ON DELETE RESTRICT`, `ordered_qty`, `received_qty`, `unit_price` NUMERIC(19,4), `tax_rate` NUMERIC(7,4), `line_total` NUMERIC(19,4))
+  - `UNIQUE (purchase_order_id, product_id)`, `CHECK (ordered_qty > 0)`, `CHECK (received_qty >= 0 AND received_qty <= ordered_qty)`, `CHECK (unit_price >= 0)`, `CHECK (tax_rate >= 0 AND tax_rate <= 100)`, `CHECK (line_total >= 0)`
+- `goods_receipts` (`id`, `receipt_number` UNIQUE, `purchase_order_id` FK, `warehouse_id` FK, `received_date`, `received_by_user_id`, `received_by_email`, `supplier_delivery_reference`, `idempotency_key` UNIQUE, `notes`, `created_at`)
+- `goods_receipt_items` (`id`, `goods_receipt_id` FK `ON DELETE CASCADE`, `product_id` FK, `ordered_qty`, `previously_received_qty`, `newly_received_qty`, `unit_price` NUMERIC(19,4))
+  - `CHECK (ordered_qty > 0)`, `CHECK (previously_received_qty >= 0)`, `CHECK (newly_received_qty > 0)`, `CHECK (unit_price >= 0)`
 
 ### Phase 5 — Customers, Sales Orders & Fulfilment
 - `customers` (`id`, `code` UNIQUE, `name`, `email`, `phone`, `shipping_address`, `active`, audit columns)

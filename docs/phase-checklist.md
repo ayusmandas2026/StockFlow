@@ -44,13 +44,16 @@
 - [x] RBAC enforcement across `ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, and `SALES_MANAGER`
 - [x] Automated unit, integration, transaction rollback, and concurrency tests (`mvn clean verify` + 0 Checkstyle violations)
 - [x] Live verification against Docker PostgreSQL 18.7 (`5433`)
-- [ ] **User review & approval to begin Phase 4**
+- [x] **User review & approval to begin Phase 4**
 
 ## Phase 4: Supplier, Purchase Orders & Goods Receiving
-- [ ] Supplier, PO, PO items, and goods receipt tables
-- [ ] Supplier management & PO lifecycle APIs (creation does NOT change stock)
-- [ ] Idempotent, transactional goods receiving updating inventory & movements
-- [ ] Automated business-rule & API tests
+- [x] Supplier, `supplier_products`, PO, PO items, goods receipt, and goods receipt items tables (`V4__supplier_procurement_goods_receipts.sql`; `stock_movements` extended with `PURCHASE_RECEIPT`)
+- [x] Supplier management, supplier-product links, and PO lifecycle APIs (`DRAFT -> PENDING_APPROVAL -> APPROVED -> PARTIALLY_RECEIVED -> RECEIVED`, plus `REJECTED`/`CANCELLED`, self-approval prevention)
+- [x] Idempotent, transactional goods receiving with pessimistic PO locking (`SELECT ... FOR UPDATE`), deadlock-safe item ordering, and `InventoryService.receiveStock` integration
+- [x] RBAC enforcement across `ADMIN`, `PROCUREMENT_MANAGER`, `INVENTORY_MANAGER`, and `SALES_MANAGER`
+- [x] Automated unit, integration, concurrency, and rollback tests (`mvn clean verify` + 0 Checkstyle violations)
+- [x] Live verification against Docker PostgreSQL 18.7 (`5433`)
+- [ ] **User review & approval to begin Phase 5**
 
 ## Phase 5: Customers, Sales Orders, Stock Reservation & Fulfilment
 - [ ] Customer, SO, SO items, and stock reservation tables

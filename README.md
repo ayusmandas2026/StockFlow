@@ -2,7 +2,7 @@
 
 StockFlow is a production-oriented, full-stack enterprise application for managing products, multi-warehouse inventory, suppliers, procurement, purchase orders, goods receiving, customers, sales orders, stock reservations, warehouse transfers, analytics, and audit logging.
 
-> **Current Status:** Phase 3 — Product catalog, categories, warehouses, inventory balances, transactional stock adjustments, immutable stock movements & low-stock monitoring.
+> **Current Status:** Phase 4 — Supplier management, supplier-product relationships, purchase order approval workflow & transactional goods receiving.
 
 ## Technology Stack
 
@@ -86,6 +86,7 @@ stockflow/
    - Admin endpoints (`ADMIN` role): `/api/v1/users/**`, `GET /api/v1/audit-logs`
    - Catalog & warehouse endpoints (`GET` for all authenticated roles; writes for `ADMIN`/`INVENTORY_MANAGER`): `/api/v1/categories/**`, `/api/v1/products/**`, `/api/v1/warehouses/**`
    - Inventory endpoints (`GET` for all authenticated roles; adjustments for `ADMIN`/`INVENTORY_MANAGER`): `GET /api/v1/inventory`, `GET /api/v1/inventory/{id}`, `GET /api/v1/inventory/low-stock`, `POST /api/v1/inventory/adjustments`, `GET /api/v1/inventory/movements`
+   - Supplier & procurement endpoints (`GET` for `ADMIN`/`PROCUREMENT_MANAGER`/`INVENTORY_MANAGER`; supplier/PO/receipt writes for `ADMIN`/`PROCUREMENT_MANAGER`; PO approve/reject for `ADMIN` only with self-approval blocked): `/api/v1/suppliers/**`, `/api/v1/purchase-orders/**`, `/api/v1/goods-receipts/**`
 
 ## License
 
