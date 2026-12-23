@@ -15,11 +15,13 @@
 
 ## 2. Planned Domain Entities & Tables
 
-### Phase 2 — Auth & Security
-- `roles` (`id`, `name` UNIQUE: `ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, `SALES_MANAGER`)
+### Phase 2 — Auth & Security (Implemented in `V2__auth_and_rbac.sql`)
+- `roles` (`id`, `name` UNIQUE: `ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, `SALES_MANAGER`, `description`)
 - `users` (`id`, `email` UNIQUE, `password_hash`, `full_name`, `enabled`, `created_at`, `updated_at`)
-- `user_roles` (`user_id`, `role_id` composite PK)
-- `refresh_tokens` (`id`, `user_id`, `token_hash` UNIQUE, `expires_at`, `revoked`, `created_at`)
+- `user_roles` (`user_id` FK -> `users(id)` `ON DELETE CASCADE`, `role_id` FK -> `roles(id)` `ON DELETE RESTRICT`, composite PK)
+- `revoked_tokens` (`id`, `jti` UNIQUE, `user_id` FK -> `users(id)` `ON DELETE SET NULL`, `expires_at`, `revoked_at`)
+- Indexes: `idx_users_email`, `idx_users_enabled`, `idx_revoked_tokens_jti`, `idx_revoked_tokens_expires_at`
+- Note: `refresh_tokens` is intentionally excluded in Phase 2 until a refresh token rotation/threat model is formally approved.
 
 ### Phase 3 — Catalog, Warehouses & Inventory
 - `categories` (`id`, `name` UNIQUE, `description`, `active`, audit columns)

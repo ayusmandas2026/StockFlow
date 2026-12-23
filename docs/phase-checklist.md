@@ -24,14 +24,17 @@
 - [x] Start Docker PostgreSQL 18 (`5433`) and verify live backend connectivity, Flyway `V1__init_foundation.sql` (`timestamp with time zone`), and Hibernate `ddl-auto=validate`
 - [x] Verify `/actuator/health` (PostgreSQL `UP`), `/api/v1/system/status`, `/v3/api-docs`, `/swagger-ui/index.html`, and 404 `GlobalExceptionHandler` response live against PostgreSQL 18
 - [x] Commit Phase 1 milestone (including UTC timezone fix for PostgreSQL 18)
-- [ ] **User review & approval to begin Phase 2**
+- [x] **User review & approval to begin Phase 2**
 
 ## Phase 2: Authentication, JWT & Role-Based Authorization
-- [ ] Users, roles, refresh tokens Flyway migration
-- [ ] Spring Security 6 stateless JWT filter chain
-- [ ] Register/login/refresh/logout/me endpoints with Jakarta Validation
-- [ ] RBAC enforcement for `ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, `SALES_MANAGER`
-- [ ] Automated auth & security tests
+- [x] Users, roles, `user_roles`, and `revoked_tokens` Flyway migration (`V2__auth_and_rbac.sql`; refresh tokens intentionally deferred)
+- [x] Spring Security 6 stateless JWT filter chain (`SecurityConfig`, `JwtTokenService`, `JwtAuthenticationFilter`, `RestAuthenticationEntryPoint`, `RestAccessDeniedHandler`)
+- [x] Register/login/logout/me endpoints with Jakarta Validation (`AuthController`, `AuthService`)
+- [x] Admin-only user management (`/api/v1/users`) and audit log (`/api/v1/audit-logs`) endpoints
+- [x] RBAC enforcement for `ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, `SALES_MANAGER`
+- [x] Automated auth & security tests (`JwtTokenServiceTest`, `AuthServiceTest`, `AuthAndRbacIntegrationTest`; `mvn clean verify` passes 32/32 tests & 0 Checkstyle violations)
+- [x] Live verification against Docker PostgreSQL 18.7 (`5433`): Flyway V2, Hibernate `ddl-auto=validate`, auth, token revocation, and RBAC
+- [ ] **User review & approval to begin Phase 3**
 
 ## Phase 3: Product, Category, Warehouse & Inventory Management
 - [ ] Catalog, warehouse, inventory balance, and stock movement tables

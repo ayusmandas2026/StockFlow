@@ -19,6 +19,14 @@ management:
     health:
       show-details: always
 
+app:
+  security:
+    jwt:
+      # Test-only Base64-encoded 512-bit key (never used outside automated tests).
+      secret: dGVzdC1vbmx5LXN0b2NrZmxvdy1qd3Qtc2VjcmV0LWtleS1mb3ItanVuaXQtdGVzdHMtMjU2Yml0cw==
+      issuer: stockflow-api-test
+      access-token-expiration-ms: 900000
+
 logging:
   level:
     com.stockflow: INFO

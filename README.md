@@ -2,13 +2,13 @@
 
 StockFlow is a production-oriented, full-stack enterprise application for managing products, multi-warehouse inventory, suppliers, procurement, purchase orders, goods receiving, customers, sales orders, stock reservations, warehouse transfers, analytics, and audit logging.
 
-> **Current Status:** Phase 1 — Backend foundation, Docker PostgreSQL 18, Flyway, API standards, Swagger/OpenAPI, Checkstyle & tests.
+> **Current Status:** Phase 2 — Stateless JWT authentication, RBAC (`ADMIN`, `INVENTORY_MANAGER`, `PROCUREMENT_MANAGER`, `SALES_MANAGER`), token revocation, admin user management & audit logs.
 
 ## Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21, Spring Boot 3.4.5, Maven, Spring Web, Spring Data JPA, Hibernate, Spring Security (Phase 2), JWT (Phase 2), Jakarta Validation, Actuator |
+| Backend | Java 21, Spring Boot 3.4.5, Maven, Spring Web, Spring Data JPA, Hibernate, Spring Security 6, JWT (`jjwt` 0.12.6), Jakarta Validation, Actuator |
 | Database | PostgreSQL 18 (Docker on host port `5433`), Flyway |
 | Frontend | React, TypeScript, Vite, Tailwind CSS (Phase 7) |
 | API Docs | Springdoc OpenAPI 2.8.6 (Swagger UI) |
@@ -37,6 +37,7 @@ stockflow/
 
 - [Architecture Overview](docs/architecture.md)
 - [Database Design Strategy](docs/database-design.md)
+- [Security & RBAC Architecture](docs/security.md)
 - [Phase Checklist & Roadmap](docs/phase-checklist.md)
 
 ## Development Prerequisites
@@ -50,13 +51,13 @@ stockflow/
 | Docker & Compose | Docker 24+, Compose v2+ |
 | Git | 2.40+ |
 
-## Local Development Setup (Phase 1)
+## Local Development Setup (Phase 2)
 
 1. **Create your local environment file** (never commit `.env`):
    ```bash
    cp .env.example .env
    ```
-   Set a strong `POSTGRES_PASSWORD` (and matching `DB_PASSWORD`) inside `.env`.
+   Set a strong `POSTGRES_PASSWORD` (and matching `DB_PASSWORD`) and a Base64-encoded 256-bit+ `JWT_SECRET` (e.g., `openssl rand -base64 48`) inside `.env`.
 
 2. **Start Docker PostgreSQL 18 (host port `5433`)**:
    ```bash
@@ -74,13 +75,15 @@ stockflow/
    cd backend
    mvn spring-boot:run
    ```
-   Ensure `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` are exported in your shell environment.
+   Ensure `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` are exported in your shell environment. Optionally set `APP_BOOTSTRAP_ADMIN_EMAIL` and `APP_BOOTSTRAP_ADMIN_PASSWORD` to provision an initial `ADMIN` user.
 
 5. **Verify endpoints**:
    - Service status: `http://localhost:8080/api/v1/system/status`
    - Actuator health: `http://localhost:8080/actuator/health`
    - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
    - Swagger UI: `http://localhost:8080/swagger-ui.html`
+   - Auth endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
+   - Admin endpoints (`ADMIN` role): `/api/v1/users/**`, `GET /api/v1/audit-logs`
 
 ## License
 
