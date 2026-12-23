@@ -3,6 +3,7 @@ package com.stockflow.common.exception;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -93,6 +94,18 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.errorCode").value("INVALID_PARAMETER"))
                 .andExpect(jsonPath("$.message").value("Invalid value 'abc' for parameter 'id'"));
+    }
+
+    @Test
+    void handlesMethodNotSupported() throws Exception {
+        mockMvc.perform(delete("/test-errors/not-found"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.errorCode").value("METHOD_NOT_ALLOWED"))
+                .andExpect(jsonPath("$.message").value("HTTP method 'DELETE' is not supported for this endpoint"))
+                .andExpect(jsonPath("$.path").value("/test-errors/not-found"))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test

@@ -304,8 +304,26 @@ class CatalogWarehouseInventoryIntegrationTest {
 
         mockMvc.perform(delete("/api/v1/inventory/movements")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
-                .andExpect(status().is5xxServerError());
-        // Wait: Spring returns 405 or 500 depending on handler; let's assert movement count is unchanged!
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.errorCode").value("METHOD_NOT_ALLOWED"))
+                .andExpect(jsonPath("$.path").value("/api/v1/inventory/movements"));
+
+        mockMvc.perform(put("/api/v1/inventory/movements")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.errorCode").value("METHOD_NOT_ALLOWED"));
+
+        mockMvc.perform(patch("/api/v1/inventory/movements")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.errorCode").value("METHOD_NOT_ALLOWED"));
+
         Integer movementCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM stock_movements WHERE product_id = ?", Integer.class, productId
         );
