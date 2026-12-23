@@ -16,8 +16,8 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     @Query("""
             SELECT s FROM Supplier s
             WHERE (:search IS NULL
-                   OR LOWER(s.companyName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(s.code) LIKE LOWER(CONCAT('%', :search, '%')))
+                   OR LOWER(s.companyName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(s.code) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
               AND (:active IS NULL OR s.active = :active)
             """)
     Page<Supplier> search(

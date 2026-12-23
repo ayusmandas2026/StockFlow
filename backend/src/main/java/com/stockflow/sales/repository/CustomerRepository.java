@@ -17,10 +17,11 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     @Query("""
             SELECT c FROM Customer c
             WHERE (:search IS NULL
-                   OR LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(c.code) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(c.email) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR (c.phone IS NOT NULL AND LOWER(c.phone) LIKE LOWER(CONCAT('%', :search, '%'))))
+                   OR LOWER(c.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(c.code) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(c.email) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR (c.phone IS NOT NULL
+                       AND LOWER(c.phone) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))))
               AND (:customerType IS NULL OR c.customerType = :customerType)
               AND (:active IS NULL OR c.active = :active)
             """)
