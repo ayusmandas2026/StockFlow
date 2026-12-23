@@ -53,13 +53,17 @@
 - [x] RBAC enforcement across `ADMIN`, `PROCUREMENT_MANAGER`, `INVENTORY_MANAGER`, and `SALES_MANAGER`
 - [x] Automated unit, integration, concurrency, and rollback tests (`mvn clean verify` + 0 Checkstyle violations)
 - [x] Live verification against Docker PostgreSQL 18.7 (`5433`)
-- [ ] **User review & approval to begin Phase 5**
+- [x] **User review & approval to begin Phase 5**
 
 ## Phase 5: Customers, Sales Orders, Stock Reservation & Fulfilment
-- [ ] Customer, SO, SO items, and stock reservation tables
-- [ ] Sales order creation, confirmation with locked stock reservation, cancellation, fulfilment
-- [ ] Duplicate processing prevention & zero-overselling verification
-- [ ] Automated unit, integration & concurrency tests
+- [x] Customer, `sales_orders`, `sales_order_items`, `stock_reservations`, `sales_order_history`, and `fulfilment_records` tables (`V5__customer_sales_orders_reservations.sql`; `stock_movements` extended with `SALES_FULFILMENT`)
+- [x] Customer CRUD, sales order lifecycle (`DRAFT -> PENDING_CONFIRMATION -> CONFIRMED -> PARTIALLY_FULFILLED -> FULFILLED` + `CANCELLED`), and order history APIs
+- [x] Atomic stock reservation on confirmation (deterministic product ID lock order, no on-hand reduction), transactional fulfilment, and cancellation releasing only outstanding reservations
+- [x] Inventory reservation visibility endpoints (`/api/v1/inventory/reservations/**`)
+- [x] RBAC enforcement across `ADMIN`, `SALES_MANAGER`, `INVENTORY_MANAGER`, and `PROCUREMENT_MANAGER`
+- [x] Automated unit, integration, concurrency, and rollback tests (`mvn clean verify` + 0 Checkstyle violations)
+- [x] Live verification against Docker PostgreSQL 18.7 (`5433`)
+- [ ] **User review & approval to begin Phase 6**
 
 ## Phase 6: Warehouse Transfers, Analytics & Reporting
 - [ ] Warehouse transfers with deadlock-safe dual-warehouse locking

@@ -29,7 +29,7 @@ backend/src/main/java/com/stockflow/
 ├── warehouse/              # Warehouse (Phase 3)
 ├── inventory/              # InventoryBalance, StockMovement, locking & adjustment services (Phase 3)
 ├── procurement/            # PurchaseOrder, PurchaseOrderItem, GoodsReceipt, GoodsReceiptItem (Phase 4)
-├── sales/                  # Customer, SalesOrder, SalesOrderItem, StockReservation
+├── sales/                  # Customer, SalesOrder, SalesOrderItem, SalesOrderHistory, FulfilmentRecord (Phase 5)
 ├── transfer/               # WarehouseTransfer, WarehouseTransferItem
 ├── analytics/              # KPI aggregations, low-stock alerts, reporting endpoints
 └── notification/           # System notifications (low stock, PO/SO state alerts)

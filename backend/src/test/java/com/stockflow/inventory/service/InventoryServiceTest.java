@@ -21,6 +21,7 @@ import com.stockflow.inventory.entity.StockMovement;
 import com.stockflow.inventory.mapper.InventoryMapper;
 import com.stockflow.inventory.repository.InventoryBalanceRepository;
 import com.stockflow.inventory.repository.StockMovementRepository;
+import com.stockflow.inventory.repository.StockReservationRepository;
 import com.stockflow.security.UserPrincipal;
 import com.stockflow.warehouse.entity.Warehouse;
 import com.stockflow.warehouse.repository.WarehouseRepository;
@@ -44,6 +45,9 @@ class InventoryServiceTest {
     private StockMovementRepository movementRepository;
 
     @Mock
+    private StockReservationRepository reservationRepository;
+
+    @Mock
     private ProductRepository productRepository;
 
     @Mock
@@ -63,6 +67,7 @@ class InventoryServiceTest {
         inventoryService = new InventoryService(
                 balanceRepository,
                 movementRepository,
+                reservationRepository,
                 productRepository,
                 warehouseRepository,
                 new InventoryMapper(),

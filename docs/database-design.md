@@ -56,14 +56,18 @@
 - `goods_receipt_items` (`id`, `goods_receipt_id` FK `ON DELETE CASCADE`, `product_id` FK, `ordered_qty`, `previously_received_qty`, `newly_received_qty`, `unit_price` NUMERIC(19,4))
   - `CHECK (ordered_qty > 0)`, `CHECK (previously_received_qty >= 0)`, `CHECK (newly_received_qty > 0)`, `CHECK (unit_price >= 0)`
 
-### Phase 5 — Customers, Sales Orders & Fulfilment
-- `customers` (`id`, `code` UNIQUE, `name`, `email`, `phone`, `shipping_address`, `active`, audit columns)
-- `sales_orders` (`id`, `so_number` UNIQUE, `customer_id` FK, `warehouse_id` FK, `status`, `idempotency_key` UNIQUE, `total_amount` NUMERIC(19,4), `notes`, audit columns)
-- `sales_order_items` (`id`, `sales_order_id` FK, `product_id` FK, `ordered_qty`, `reserved_qty`, `fulfilled_qty`, `unit_price` NUMERIC(19,4), `line_total` NUMERIC(19,4))
-  - `CHECK (ordered_qty > 0)`
-  - `CHECK (reserved_qty >= 0 AND reserved_qty <= ordered_qty)`
-  - `CHECK (fulfilled_qty >= 0 AND fulfilled_qty <= ordered_qty)`
-- `stock_reservations` (`id`, `sales_order_item_id` FK, `inventory_balance_id` FK, `reserved_qty`, `status`, `created_at`, `updated_at`)
+### Phase 5 — Customers, Sales Orders & Fulfilment (Implemented in `V5__customer_sales_orders_reservations.sql`)
+- `stock_movements.chk_stock_movements_type` extended to include `SALES_FULFILMENT`.
+- `customers` (`id`, `code` UNIQUE, `name`, `customer_type` CHECK `('INDIVIDUAL', 'BUSINESS')`, `email`, `phone`, `billing_address`, `shipping_address`, `city`, `state`, `country`, `postal_code`, `gstin`, `active`, `created_at`, `updated_at`)
+- `sales_orders` (`id`, `so_number` UNIQUE, `customer_id` FK, `warehouse_id` FK, `order_date`, `expected_delivery_date`, `status`, `subtotal`, `discount_amount`, `tax_amount`, `total_amount`, `notes`, `cancellation_reason`, `created_by_*`, `confirmed_by_*`, `confirmed_at`, `fulfilled_by_*`, `fulfilled_at`, `version`, `created_at`, `updated_at`)
+  - `CHECK (status IN ('DRAFT', 'PENDING_CONFIRMATION', 'CONFIRMED', 'PARTIALLY_FULFILLED', 'FULFILLED', 'CANCELLED'))`
+  - Monetary CHECKs: `subtotal >= 0`, `discount_amount >= 0`, `tax_amount >= 0`, `total_amount >= 0`
+- `sales_order_items` (`id`, `sales_order_id` FK `ON DELETE CASCADE`, `product_id` FK `ON DELETE RESTRICT`, `ordered_qty`, `reserved_qty`, `fulfilled_qty`, `unit_selling_price`, `discount_amount`, `tax_rate`, `line_total`)
+  - `UNIQUE (sales_order_id, product_id)`, `CHECK (ordered_qty > 0)`, `CHECK (reserved_qty >= 0 AND reserved_qty <= ordered_qty)`, `CHECK (fulfilled_qty >= 0 AND fulfilled_qty <= ordered_qty)`
+- `stock_reservations` (`id`, `sales_order_id` FK, `sales_order_number`, `sales_order_item_id` UNIQUE, `inventory_balance_id` FK, `product_id` FK, `warehouse_id` FK, `reserved_qty`, `fulfilled_qty`, `status`, `version`, `created_at`, `updated_at`)
+  - `CHECK (reserved_qty >= 0)`, `CHECK (fulfilled_qty >= 0 AND fulfilled_qty <= reserved_qty)`, `CHECK (status IN ('ACTIVE', 'PARTIALLY_FULFILLED', 'FULFILLED', 'RELEASED'))`
+- `sales_order_history` (`id`, `sales_order_id` FK `ON DELETE CASCADE`, `from_status`, `to_status`, `action`, `notes`, `performed_by_user_id`, `performed_by_email`, `created_at`) — immutable state transition log.
+- `fulfilment_records` (`id`, `sales_order_id` FK, `fulfilment_date`, `idempotency_key` UNIQUE, `notes`, `performed_by_user_id`, `performed_by_email`, `created_at`)
 
 ### Phase 6 — Warehouse Transfers, Audit & Notifications
 - `warehouse_transfers` (`id`, `transfer_number` UNIQUE, `source_warehouse_id` FK, `destination_warehouse_id` FK, `status`, `notes`, audit columns)

@@ -5,7 +5,9 @@ import com.stockflow.common.api.PageResponse;
 import com.stockflow.inventory.dto.InventoryBalanceResponse;
 import com.stockflow.inventory.dto.StockAdjustmentRequest;
 import com.stockflow.inventory.dto.StockMovementResponse;
+import com.stockflow.inventory.dto.StockReservationResponse;
 import com.stockflow.inventory.entity.MovementType;
+import com.stockflow.inventory.entity.StockReservationStatus;
 import com.stockflow.inventory.service.InventoryService;
 import com.stockflow.security.UserPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
@@ -97,5 +99,27 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.ok(
                 PageResponse.from(inventoryService.listMovements(productId, warehouseId, movementType, pageable))
         ));
+    }
+
+    @GetMapping("/reservations")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVENTORY_MANAGER', 'PROCUREMENT_MANAGER', 'SALES_MANAGER')")
+    @Operation(summary = "List stock reservations with pagination and filters")
+    public ResponseEntity<ApiResponse<PageResponse<StockReservationResponse>>> listReservations(
+            @RequestParam(required = false) Long salesOrderId,
+            @RequestParam(required = false) Long productId,
+            @RequestParam(required = false) Long warehouseId,
+            @RequestParam(required = false) StockReservationStatus status,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(PageResponse.from(
+                inventoryService.listReservations(salesOrderId, productId, warehouseId, status, pageable)
+        )));
+    }
+
+    @GetMapping("/reservations/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVENTORY_MANAGER', 'PROCUREMENT_MANAGER', 'SALES_MANAGER')")
+    @Operation(summary = "Get stock reservation by ID")
+    public ResponseEntity<ApiResponse<StockReservationResponse>> getReservation(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(inventoryService.getReservationById(id)));
     }
 }

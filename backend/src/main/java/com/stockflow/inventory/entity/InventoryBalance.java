@@ -88,4 +88,8 @@ public class InventoryBalance extends BaseAuditableEntity {
     public void setOnHandQty(int onHandQty) {
         this.onHandQty = onHandQty;
     }
+
+    public void setReservedQty(int reservedQty) {
+        this.reservedQty = reservedQty;
+    }
 }
