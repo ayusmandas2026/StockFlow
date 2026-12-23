@@ -69,13 +69,17 @@
 - `sales_order_history` (`id`, `sales_order_id` FK `ON DELETE CASCADE`, `from_status`, `to_status`, `action`, `notes`, `performed_by_user_id`, `performed_by_email`, `created_at`) — immutable state transition log.
 - `fulfilment_records` (`id`, `sales_order_id` FK, `fulfilment_date`, `idempotency_key` UNIQUE, `notes`, `performed_by_user_id`, `performed_by_email`, `created_at`)
 
-### Phase 6 — Warehouse Transfers, Audit & Notifications
-- `warehouse_transfers` (`id`, `transfer_number` UNIQUE, `source_warehouse_id` FK, `destination_warehouse_id` FK, `status`, `notes`, audit columns)
+### Phase 6 — Warehouse Transfers, Audit & Notifications (Implemented in `V6__transfers_analytics_notifications.sql`)
+- `stock_movements.chk_stock_movements_type` extended to include `TRANSFER_OUT` and `TRANSFER_IN`.
+- `warehouse_transfers` (`id`, `transfer_number` UNIQUE, `source_warehouse_id` FK, `destination_warehouse_id` FK, `status`, `requested_by_*`, `approved_by_*`, `dispatched_by_*`, `received_by_*`, `transfer_date`, `expected_arrival_date`, `dispatch_date`, `receipt_date`, `notes`, `cancellation_reason`, `rejection_reason`, `version`, `created_at`, `updated_at`)
   - `CHECK (source_warehouse_id <> destination_warehouse_id)`
-- `warehouse_transfer_items` (`id`, `transfer_id` FK, `product_id` FK, `quantity`)
-  - `CHECK (quantity > 0)`
-- `audit_logs` (`id`, `actor_user_id`, `actor_email`, `action`, `entity_type`, `entity_id`, `details`, `created_at`)
-- `notifications` (`id`, `recipient_role`, `type`, `title`, `message`, `is_read`, `created_at`)
+  - `CHECK (status IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'IN_TRANSIT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'REJECTED', 'CANCELLED'))`
+- `warehouse_transfer_items` (`id`, `transfer_id` FK `ON DELETE CASCADE`, `product_id` FK `ON DELETE RESTRICT`, `requested_qty`, `dispatched_qty`, `received_qty`)
+  - `UNIQUE (transfer_id, product_id)`, `CHECK (requested_qty > 0)`, `CHECK (dispatched_qty >= 0 AND dispatched_qty <= requested_qty)`, `CHECK (received_qty >= 0 AND received_qty <= dispatched_qty)`
+- `transfer_history` (`id`, `transfer_id` FK `ON DELETE CASCADE`, `from_status`, `to_status`, `action`, `notes`, `performed_by_user_id`, `performed_by_email`, `created_at`) — immutable state transition log.
+- `notifications` (`id`, `recipient_user_id` FK -> `users(id)` `ON DELETE CASCADE`, `notification_type`, `title`, `message`, `related_entity_type`, `related_entity_id`, `dedup_key` UNIQUE, `is_read`, `created_at`, `read_at`)
+  - `CHECK (notification_type IN ('LOW_STOCK', 'OUT_OF_STOCK', 'PURCHASE_ORDER_SUBMITTED', 'PURCHASE_ORDER_APPROVED', 'PURCHASE_ORDER_REJECTED', 'GOODS_RECEIVED', 'SALES_ORDER_CONFIRMED', 'SALES_ORDER_FULFILLED', 'SALES_ORDER_CANCELLED', 'TRANSFER_DISPATCHED', 'TRANSFER_RECEIVED'))`
+- `audit_logs` (`id`, `actor_user_id`, `actor_email`, `action`, `entity_type`, `entity_id`, `details`, `created_at`) — implemented in `V1__init_foundation.sql`.
 
 ## 3. Concurrency Strategy
 

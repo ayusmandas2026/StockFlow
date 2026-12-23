@@ -63,13 +63,16 @@
 - [x] RBAC enforcement across `ADMIN`, `SALES_MANAGER`, `INVENTORY_MANAGER`, and `PROCUREMENT_MANAGER`
 - [x] Automated unit, integration, concurrency, and rollback tests (`mvn clean verify` + 0 Checkstyle violations)
 - [x] Live verification against Docker PostgreSQL 18.7 (`5433`)
-- [ ] **User review & approval to begin Phase 6**
+- [x] **User review & approval to begin Phase 6**
 
 ## Phase 6: Warehouse Transfers, Analytics & Reporting
-- [ ] Warehouse transfers with deadlock-safe dual-warehouse locking
-- [ ] Dashboard KPIs, inventory valuation, low-stock alerts, movement feed
-- [ ] Notifications and audit logging endpoints
-- [ ] Automated tests
+- [x] Warehouse transfers (`warehouse_transfers`, `warehouse_transfer_items`, `transfer_history`) and `notifications` tables (`V6__transfers_analytics_notifications.sql`; `stock_movements` extended with `TRANSFER_OUT`/`TRANSFER_IN`)
+- [x] Inter-warehouse transfer workflow (`DRAFT -> PENDING_APPROVAL -> APPROVED -> IN_TRANSIT -> PARTIALLY_RECEIVED -> RECEIVED`, plus `CANCELLED` restrictions) with deterministic locking and in-transit stock invariant
+- [x] Database-backed analytics dashboard (`/api/v1/analytics/**`) with `BigDecimal` valuation and fulfilled-order revenue recognition
+- [x] Ten business reports (`/api/v1/reports/**`) with pagination, filters, and formula-safe CSV export
+- [x] Private per-user internal notifications (`/api/v1/notifications/**`) generated via `AFTER_COMMIT` events with `dedup_key` deduplication
+- [x] Automated tests (`mvn clean verify` + 0 Checkstyle violations) & live verification against Docker PostgreSQL 18.7 (`5433`)
+- [ ] **User review & approval to begin Phase 7**
 
 ## Phase 7: React Frontend & Full Backend Integration
 - [ ] Initialize React + TypeScript + Vite + Tailwind CSS in `frontend/`

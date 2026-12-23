@@ -93,7 +93,9 @@ public class InventoryService {
     @Transactional
     public StockMovementResponse adjustStock(StockAdjustmentRequest request, UserPrincipal actor) {
         if (request.movementType() == MovementType.PURCHASE_RECEIPT
-                || request.movementType() == MovementType.SALES_FULFILMENT) {
+                || request.movementType() == MovementType.SALES_FULFILMENT
+                || request.movementType() == MovementType.TRANSFER_OUT
+                || request.movementType() == MovementType.TRANSFER_IN) {
             throw new BusinessRuleException(
                     request.movementType() + " movements can only be created through their dedicated workflow"
             );
@@ -413,6 +415,119 @@ public class InventoryService {
                 "so=" + salesOrderNumber + ", product=" + reservation.getProduct().getSku()
                         + ", released=" + outstanding
         );
+    }
+
+    @Transactional
+    public StockMovementResponse transferOut(
+            Product product,
+            Warehouse sourceWarehouse,
+            int quantity,
+            String transferNumber,
+            UserPrincipal actor
+    ) {
+        if (quantity <= 0) {
+            throw new BusinessRuleException("Transfer dispatch quantity must be positive");
+        }
+        if (!sourceWarehouse.isActive()) {
+            throw new BusinessRuleException("Cannot dispatch stock from an inactive warehouse");
+        }
+
+        InventoryBalance balance = balanceRepository
+                .findByProductIdAndWarehouseIdForUpdate(product.getId(), sourceWarehouse.getId())
+                .orElseThrow(() -> new BusinessRuleException(
+                        "Insufficient stock for product " + product.getSku()
+                                + " in warehouse " + sourceWarehouse.getCode()
+                ));
+
+        if (balance.getAvailableQty() < quantity) {
+            throw new BusinessRuleException(
+                    "Insufficient available stock for transfer: available="
+                            + balance.getAvailableQty() + ", requested=" + quantity
+            );
+        }
+
+        int previousOnHand = balance.getOnHandQty();
+        int newOnHand = previousOnHand - quantity;
+        balance.setOnHandQty(newOnHand);
+        balanceRepository.save(balance);
+
+        StockMovement movement = movementRepository.save(new StockMovement(
+                product,
+                sourceWarehouse,
+                MovementType.TRANSFER_OUT,
+                quantity,
+                previousOnHand,
+                newOnHand,
+                "Transfer dispatch " + transferNumber,
+                transferNumber,
+                null,
+                actor.getId(),
+                actor.getEmail()
+        ));
+
+        audit.record(
+                actor.getId(), actor.getEmail(), "STOCK_TRANSFER_OUT", "INVENTORY_BALANCE",
+                String.valueOf(balance.getId()),
+                "transfer=" + transferNumber + ", product=" + product.getSku()
+                        + ", qty=" + quantity + ", prev=" + previousOnHand + ", new=" + newOnHand
+        );
+        return mapper.toResponse(movement);
+    }
+
+    @Transactional
+    public StockMovementResponse transferIn(
+            Product product,
+            Warehouse destinationWarehouse,
+            int quantity,
+            String transferNumber,
+            UserPrincipal actor
+    ) {
+        if (quantity <= 0) {
+            throw new BusinessRuleException("Transfer receipt quantity must be positive");
+        }
+        if (!destinationWarehouse.isActive()) {
+            throw new BusinessRuleException("Cannot receive stock into an inactive warehouse");
+        }
+
+        InventoryBalance balance = balanceRepository
+                .findByProductIdAndWarehouseIdForUpdate(product.getId(), destinationWarehouse.getId())
+                .orElse(null);
+
+        if (balance == null) {
+            balance = balanceRepository.saveAndFlush(new InventoryBalance(product, destinationWarehouse, 0, 0));
+        }
+
+        int previousOnHand = balance.getOnHandQty();
+        int newOnHand = calculateNewOnHand(
+                previousOnHand,
+                balance.getReservedQty(),
+                quantity,
+                MovementType.TRANSFER_IN
+        );
+        balance.setOnHandQty(newOnHand);
+        balanceRepository.save(balance);
+
+        StockMovement movement = movementRepository.save(new StockMovement(
+                product,
+                destinationWarehouse,
+                MovementType.TRANSFER_IN,
+                quantity,
+                previousOnHand,
+                newOnHand,
+                "Transfer receipt " + transferNumber,
+                transferNumber,
+                null,
+                actor.getId(),
+                actor.getEmail()
+        ));
+
+        audit.record(
+                actor.getId(), actor.getEmail(), "STOCK_TRANSFER_IN", "INVENTORY_BALANCE",
+                String.valueOf(balance.getId()),
+                "transfer=" + transferNumber + ", product=" + product.getSku()
+                        + ", qty=" + quantity + ", prev=" + previousOnHand + ", new=" + newOnHand
+        );
+        return mapper.toResponse(movement);
     }
 
     private int calculateNewOnHand(int previousOnHand, int reservedQty, int quantity, MovementType movementType) {

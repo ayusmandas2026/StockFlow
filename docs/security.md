@@ -83,3 +83,5 @@ openssl rand -base64 48
 - Administrators cannot deactivate their own account (`422 BUSINESS_RULE_VIOLATION`).
 - `password_hash` is never serialized in any API response DTO.
 - `application-test.yml` uses a clearly marked test-only signing key that is never loaded in `dev` or production profiles.
+- Notifications (`/api/v1/notifications/**`) are strictly scoped to the authenticated principal's `userId`; even `ADMIN` cannot read or mutate another user's notifications.
+- CSV report exports (`/api/v1/reports/**?format=csv`) neutralize formula injection by prefixing values starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with `'`.

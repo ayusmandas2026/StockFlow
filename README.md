@@ -2,7 +2,7 @@
 
 StockFlow is a production-oriented, full-stack enterprise application for managing products, multi-warehouse inventory, suppliers, procurement, purchase orders, goods receiving, customers, sales orders, stock reservations, warehouse transfers, analytics, and audit logging.
 
-> **Current Status:** Phase 5 — Customer management, sales order lifecycle, atomic stock reservations, fulfilment, cancellation with reservation release & order history.
+> **Current Status:** Phase 6 — Warehouse transfers with in-transit accounting, analytics dashboard, 10 business reports (JSON & formula-safe CSV) & private internal notifications.
 
 ## Technology Stack
 
@@ -88,6 +88,7 @@ stockflow/
    - Inventory endpoints (`GET` for all authenticated roles; adjustments for `ADMIN`/`INVENTORY_MANAGER`): `GET /api/v1/inventory`, `GET /api/v1/inventory/{id}`, `GET /api/v1/inventory/low-stock`, `POST /api/v1/inventory/adjustments`, `GET /api/v1/inventory/movements`
    - Supplier & procurement endpoints (`GET` for `ADMIN`/`PROCUREMENT_MANAGER`/`INVENTORY_MANAGER`; supplier/PO/receipt writes for `ADMIN`/`PROCUREMENT_MANAGER`; PO approve/reject for `ADMIN` only with self-approval blocked): `/api/v1/suppliers/**`, `/api/v1/purchase-orders/**`, `/api/v1/goods-receipts/**`
    - Customer & sales order endpoints (`GET` for `ADMIN`/`SALES_MANAGER`/`INVENTORY_MANAGER`; writes for `ADMIN`/`SALES_MANAGER`): `/api/v1/customers/**`, `/api/v1/sales-orders/**`, `GET /api/v1/inventory/reservations/**`
+   - Transfers, analytics, reports & notifications: `/api/v1/transfers/**`, `/api/v1/analytics/**`, `/api/v1/reports/**` (`?format=csv` for formula-safe CSV export), `/api/v1/notifications/**` (strictly scoped to current user)
 
 ## License
 
